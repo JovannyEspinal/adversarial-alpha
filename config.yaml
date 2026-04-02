@@ -1,0 +1,24 @@
+models:
+  bull_bear: "openai:gpt-4o-mini"
+  judge: "openai:gpt-4o"
+
+edgar:
+  submissions_url: "https://data.sec.gov/submissions/CIK{cik}.json"
+  filings_url: "https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/{document}"
+  xbrl_url: "https://data.sec.gov/api/xbrl/companyconcept/CIK{cik}/us-gaap/{concept}.json"
+  user_agent: ${EDGAR_USER_AGENT}
+
+indexing:
+  chunk_size: 500
+  chunk_overlap: 50
+  max_years: 3
+
+agents:
+  max_iterations: 5
+  temperature: 0
+
+paths:
+  cached_filings: "data/filings"
+  cik_mapping: "data/ticker_to_cik.json"
+  chroma_db: "data/chroma"
+

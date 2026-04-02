@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Adversarial Alpha</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#175acf",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#111721",
+                        "text-primary": "#1C1917",
+                        "text-muted": "#A8A29E",
+                        "border-color": "#E7E5E4"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "sm": "0.25rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F9F9F8;
+            color: #1C1917;
+        }
+
+        .ticker-input:focus {
+            outline: none;
+            box-shadow: none;
+            border-bottom-color: #175acf;
+            border-bottom-width: 3px;
+            margin-bottom: -1px;
+        }
+
+        .ticker-input::placeholder {
+            color: #A8A29E;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center font-display antialiased selection:bg-primary selection:text-white">
+
+<main class="w-full max-w-4xl px-6 flex flex-col items-center justify-center text-center">
+    <!-- Hero Section -->
+    <div class="mb-12 md:mb-16">
+        <h1 class="text-5xl md:text-[64px] font-bold tracking-tight text-text-primary mb-4 leading-none">
+            Adversarial Alpha.
+        </h1>
+        <p class="text-lg md:text-xl text-text-muted font-medium max-w-2xl mx-auto">
+            Analyze SEC filings in real-time. Bull vs. Bear debate.
+        </p>
+    </div>
+
+    <!-- Ticker Selection -->
+    <div class="w-full max-w-md mx-auto flex flex-col items-center gap-6">
+        <span class="text-xs text-text-muted uppercase tracking-widest font-bold">Select a company</span>
+        <div class="flex flex-wrap justify-center gap-3" id="ticker-buttons">
+            <button class="ticker-btn px-6 py-3 bg-white border-2 border-border-color rounded-sm text-lg font-mono font-bold text-text-primary hover:border-primary hover:text-primary transition-colors" data-ticker="AAPL">AAPL</button>
+            <button class="ticker-btn px-6 py-3 bg-white border-2 border-border-color rounded-sm text-lg font-mono font-bold text-text-primary hover:border-primary hover:text-primary transition-colors" data-ticker="TSLA">TSLA</button>
+            <button class="ticker-btn px-6 py-3 bg-white border-2 border-border-color rounded-sm text-lg font-mono font-bold text-text-primary hover:border-primary hover:text-primary transition-colors" data-ticker="PLTR">PLTR</button>
+            <button class="ticker-btn px-6 py-3 bg-white border-2 border-border-color rounded-sm text-lg font-mono font-bold text-text-primary hover:border-primary hover:text-primary transition-colors" data-ticker="META">META</button>
+        </div>
+    </div>
+</main>
+
+<script>
+    const tickerButtons = document.querySelectorAll('.ticker-btn');
+
+    tickerButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const ticker = btn.dataset.ticker;
+            btn.innerHTML = '<span class="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin inline-block"></span>';
+            btn.disabled = true;
+            // Disable all buttons
+            tickerButtons.forEach(b => { b.disabled = true; b.classList.add('opacity-50'); });
+            btn.classList.remove('opacity-50');
+            btn.classList.add('opacity-100');
+            window.location.href = `ingestion.html?ticker=${encodeURIComponent(ticker)}`;
+        });
+    });
+</script>
+
+</body>
+</html>

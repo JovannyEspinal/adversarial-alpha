@@ -1,0 +1,7 @@
+.env
+venv/
+data/
+__pycache__/
+.DS_Store
+.idea/
+backend/eval/debate_cache/

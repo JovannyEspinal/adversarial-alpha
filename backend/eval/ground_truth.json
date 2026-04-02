@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "type": "single-source",
+    "ticker": "AAPL",
+    "query": "What are Apple's key risk factors related to legal and regulatory compliance?",
+    "expected_forms": ["10-K"],
+    "min_relevant_docs": 1,
+    "expected_keywords": ["risk", "regulation", "legal", "compliance", "antitrust"]
+  },
+  {
+    "id": 2,
+    "type": "single-source",
+    "ticker": "AAPL",
+    "query": "What was Apple's business overview and principal products for FY2025?",
+    "expected_forms": ["10-K"],
+    "min_relevant_docs": 1,
+    "expected_keywords": ["iPhone", "Mac", "iPad", "Services", "products"]
+  },
+  {
+    "id": 3,
+    "type": "single-source",
+    "ticker": "TSLA",
+    "query": "What are Tesla's risk factors related to manufacturing and production?",
+    "expected_forms": ["10-K"],
+    "min_relevant_docs": 1,
+    "expected_keywords": ["manufacturing", "production", "risk", "capacity", "factory"]
+  },
+  {
+    "id": 4,
+    "type": "single-source",
+    "ticker": "PLTR",
+    "query": "What is Palantir's revenue recognition policy?",
+    "expected_forms": ["10-K"],
+    "min_relevant_docs": 1,
+    "expected_keywords": ["revenue", "recognition", "contract", "performance obligation"]
+  },
+  {
+    "id": 5,
+    "type": "single-source",
+    "ticker": "META",
+    "query": "What are Meta's risk factors related to data privacy and user safety?",
+    "expected_forms": ["10-K"],
+    "min_relevant_docs": 1,
+    "expected_keywords": ["privacy", "data", "user", "safety", "regulation"]
+  },
+  {
+    "id": 6,
+    "type": "multi-source",
+    "ticker": "AAPL",
+    "query": "How has Apple's total revenue changed over the past 3 fiscal years?",
+    "expected_forms": ["10-K", "10-K", "10-K"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["revenue", "net sales", "total"]
+  },
+  {
+    "id": 7,
+    "type": "multi-source",
+    "ticker": "TSLA",
+    "query": "How has Tesla's operating income evolved across recent filings?",
+    "expected_forms": ["10-K", "10-Q"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["operating", "income", "loss", "expenses"]
+  },
+  {
+    "id": 8,
+    "type": "multi-source",
+    "ticker": "META",
+    "query": "How has Meta's headcount and workforce changed over the past 2 years?",
+    "expected_forms": ["10-K", "10-K"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["employees", "headcount", "workforce", "restructuring"]
+  },
+  {
+    "id": 9,
+    "type": "multi-source",
+    "ticker": "PLTR",
+    "query": "How has Palantir's government vs commercial revenue mix shifted over recent quarters?",
+    "expected_forms": ["10-Q", "10-Q", "10-K"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["government", "commercial", "revenue", "segment"]
+  },
+  {
+    "id": 10,
+    "type": "multi-source",
+    "ticker": "AAPL",
+    "query": "How have Apple's gross margins trended across recent quarterly and annual reports?",
+    "expected_forms": ["10-K", "10-Q", "10-Q"],
+    "min_relevant_docs": 3,
+    "expected_keywords": ["gross margin", "gross profit", "cost of sales"]
+  },
+  {
+    "id": 11,
+    "type": "cross-form",
+    "ticker": "AAPL",
+    "query": "Compare Apple's annual risk disclosures with their most recent quarterly performance discussion",
+    "expected_forms": ["10-K", "10-Q"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["risk", "performance", "results of operations"]
+  },
+  {
+    "id": 12,
+    "type": "cross-form",
+    "ticker": "TSLA",
+    "query": "What does Tesla's annual report say about competition and how did the most recent quarter reflect competitive pressures?",
+    "expected_forms": ["10-K", "10-Q"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["competition", "competitive", "market", "pricing"]
+  },
+  {
+    "id": 13,
+    "type": "cross-form",
+    "ticker": "META",
+    "query": "Compare Meta's annual R&D investment strategy with their quarterly R&D spending patterns",
+    "expected_forms": ["10-K", "10-Q"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["research", "development", "R&D", "technology"]
+  },
+  {
+    "id": 14,
+    "type": "cross-form",
+    "ticker": "PLTR",
+    "query": "How do Palantir's annual strategic priorities align with their most recent quarterly results?",
+    "expected_forms": ["10-K", "10-Q"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["strategy", "growth", "revenue", "customers"]
+  },
+  {
+    "id": 15,
+    "type": "multi-source",
+    "ticker": "TSLA",
+    "query": "How has Tesla's cash position and liquidity changed across recent filings?",
+    "expected_forms": ["10-K", "10-Q"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["cash", "liquidity", "equivalents", "capital"]
+  },
+  {
+    "id": 16,
+    "type": "single-source",
+    "ticker": "META",
+    "query": "What is Meta's strategy for artificial intelligence and the metaverse?",
+    "expected_forms": ["10-K"],
+    "min_relevant_docs": 1,
+    "expected_keywords": ["AI", "artificial intelligence", "metaverse", "Reality Labs"]
+  },
+  {
+    "id": 17,
+    "type": "multi-source",
+    "ticker": "AAPL",
+    "query": "How has Apple's Services segment revenue grown across recent annual and quarterly filings?",
+    "expected_forms": ["10-K", "10-Q", "10-Q"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["Services", "revenue", "App Store", "cloud"]
+  },
+  {
+    "id": 18,
+    "type": "single-source",
+    "ticker": "TSLA",
+    "query": "What are Tesla's commitments and contingencies related to legal proceedings?",
+    "expected_forms": ["10-K"],
+    "min_relevant_docs": 1,
+    "expected_keywords": ["legal", "proceedings", "litigation", "contingencies"]
+  },
+  {
+    "id": 19,
+    "type": "cross-form",
+    "ticker": "AAPL",
+    "query": "How does Apple's annual share repurchase program compare with the most recent quarterly buyback activity?",
+    "expected_forms": ["10-K", "10-Q"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["repurchase", "buyback", "shares", "stock"]
+  },
+  {
+    "id": 20,
+    "type": "multi-source",
+    "ticker": "META",
+    "query": "How has Meta's advertising revenue per user trended across recent quarters?",
+    "expected_forms": ["10-Q", "10-Q", "10-K"],
+    "min_relevant_docs": 2,
+    "expected_keywords": ["advertising", "revenue", "ARPU", "user"]
+  }
+]

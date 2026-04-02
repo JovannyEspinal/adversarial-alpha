@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Adversarial Alpha - Debate Arena</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#475569",
+                        "background-light": "#F9F9F8",
+                        "surface": "#FFFFFF",
+                        "text-main": "#1C1917",
+                        "muted": "#A8A29E",
+                        "bull": "#10B981",
+                        "bear": "#E06A57",
+                        "border-color": "#E7E5E4"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "body": ["Newsreader", "serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.25rem",
+                        "xl": "0.25rem",
+                        "full": "0.25rem"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .citation-container:hover .citation-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body class="bg-background-light text-text-main font-body min-h-screen flex flex-col antialiased selection:bg-primary selection:text-white">
+
+<!-- Sticky Header -->
+<header class="sticky top-0 z-50 bg-surface border-b border-border-color">
+    <div class="max-w-[1200px] mx-auto px-8 flex items-center justify-between h-16">
+        <div class="flex items-center gap-4">
+            <a class="text-primary hover:text-text-main transition-colors flex items-center justify-center rounded-full hover:bg-background-light p-2 -ml-2" id="back-btn" href="index.html">
+                <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+            </a>
+            <h1 class="font-display text-text-main text-2xl font-bold tracking-tight">
+                The Debate: <span class="font-mono text-xl text-primary ml-1" id="ticker-display">---</span>
+            </h1>
+        </div>
+        <div class="flex items-center gap-3">
+            <button class="font-display text-sm font-medium px-4 py-2 bg-background-light text-text-main border border-border-color rounded hover:bg-border-color transition-colors" id="export-btn">
+                Export PDF
+            </button>
+            <button class="font-display text-sm font-medium px-4 py-2 bg-primary text-white rounded hover:opacity-90 transition-opacity" id="verdict-btn">
+                View Verdict
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content: Debate Arena -->
+<main class="flex-1 max-w-[1400px] mx-auto w-full p-8 flex gap-12" style="height: calc(100vh - 4rem);">
+    <!-- Bull Column -->
+    <section class="flex-1 flex flex-col bg-surface border-t-2 border-bull shadow-sm rounded-b-sm overflow-hidden min-h-0">
+        <div class="p-6 border-b border-border-color bg-surface shrink-0">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="material-symbols-outlined text-bull text-[20px]">trending_up</span>
+                <h2 class="font-display text-xl font-bold text-text-main uppercase tracking-wide">The Bull Case</h2>
+            </div>
+            <p class="font-mono text-xs text-muted">Argued by Agent Alpha</p>
+        </div>
+        <div class="p-8 pt-6 prose prose-lg max-w-none text-[18px] leading-[1.6] overflow-y-auto" id="bull-content">
+            <!-- Bull arguments rendered here -->
+        </div>
+    </section>
+
+    <!-- Bear Column -->
+    <section class="flex-1 flex flex-col bg-surface border-t-2 border-bear shadow-sm rounded-b-sm overflow-hidden min-h-0">
+        <div class="p-6 border-b border-border-color bg-surface shrink-0">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="material-symbols-outlined text-bear text-[20px]">trending_down</span>
+                <h2 class="font-display text-xl font-bold text-text-main uppercase tracking-wide">The Bear Case</h2>
+            </div>
+            <p class="font-mono text-xs text-muted">Argued by Agent Omega</p>
+        </div>
+        <div class="p-8 pt-6 prose prose-lg max-w-none text-[18px] leading-[1.6] overflow-y-auto" id="bear-content">
+            <!-- Bear arguments rendered here -->
+        </div>
+    </section>
+</main>
+
+
+<script>
+    // =========================================================
+    // STATE
+    // =========================================================
+    const params = new URLSearchParams(window.location.search);
+    const ticker = params.get('ticker')?.toUpperCase() || '---';
+
+    // =========================================================
+    // DOM REFS
+    // =========================================================
+    const tickerDisplay = document.getElementById('ticker-display');
+    const bullContent = document.getElementById('bull-content');
+    const bearContent = document.getElementById('bear-content');
+    const verdictBtn = document.getElementById('verdict-btn');
+    const exportBtn = document.getElementById('export-btn');
+
+    // =========================================================
+    // INIT
+    // =========================================================
+    tickerDisplay.textContent = ticker;
+    document.title = `Adversarial Alpha - ${ticker} Debate`;
+
+    const stored = sessionStorage.getItem('debateResult');
+    if (stored) {
+        const data = JSON.parse(stored);
+        renderDebate(data);
+    } else {
+        bullContent.innerHTML = '<p class="text-muted">No debate data found. Go back and run a debate.</p>';
+        bearContent.innerHTML = '<p class="text-muted">No debate data found. Go back and run a debate.</p>';
+    }
+
+    // =========================================================
+    // NAVIGATION
+    // =========================================================
+    verdictBtn.addEventListener('click', () => {
+        window.location.href = `verdict.html?ticker=${encodeURIComponent(ticker)}`;
+    });
+
+    exportBtn.addEventListener('click', () => {
+        window.print();
+    });
+
+    // =========================================================
+    // RENDER
+    // =========================================================
+    function renderDebate(data) {
+        // The backend returns markdown-style text, render as HTML paragraphs
+        bullContent.innerHTML = markdownToHtml(data.bull_argument);
+        bearContent.innerHTML = markdownToHtml(data.bear_argument);
+    }
+
+    function markdownToHtml(text) {
+        // Simple markdown-ish rendering: split on ### headers and double newlines
+        return text
+            .split(/\n\n+/)
+            .map(block => {
+                block = block.trim();
+                if (!block) return '';
+                if (block.startsWith('### ')) {
+                    return `<h3 class="font-display text-base font-bold mt-6 mb-2">${escapeHtml(block.replace('### ', ''))}</h3>`;
+                }
+                if (block.startsWith('**') && block.endsWith('**')) {
+                    return `<p class="mb-4 font-bold">${escapeHtml(block.replace(/\*\*/g, ''))}</p>`;
+                }
+                // Bold inline
+                let html = escapeHtml(block);
+                html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                return `<p class="mb-4">${html}</p>`;
+            })
+            .join('');
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+</script>
+
+</body>
+</html>

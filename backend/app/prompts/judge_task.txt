@@ -1,0 +1,9 @@
+Evaluate these arguments about {ticker}.
+
+BULL CASE:
+{bull_message}
+
+BEAR CASE:
+{bear_message}
+
+Verify all factual claims against the filings. Flag any unsupported or fabricated statements. Produce your verdict JSON with the fact matrix.

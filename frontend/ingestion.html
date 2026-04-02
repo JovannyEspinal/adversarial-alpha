@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Adversarial Alpha - Ingestion Terminal</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Newsreader:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#475569",
+                        "background": "#F9F9F8",
+                        "surface": "#FFFFFF",
+                        "text": "#1C1917",
+                        "muted": "#A8A29E",
+                        "bull": "#10B981",
+                        "bear": "#E06A57",
+                    },
+                    fontFamily: {
+                        "heading": ["Space Grotesk", "sans-serif"],
+                        "body": ["Newsreader", "serif"],
+                        "mono": ["JetBrains Mono", "monospace"],
+                    },
+                    borderRadius: {
+                        "DEFAULT": "4px",
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F9F9F8;
+            color: #1C1917;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .terminal-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .terminal-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background-color: #E7E5E4;
+            border-radius: 4px;
+        }
+
+        @keyframes subtle-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-subtle-pulse {
+            animation: subtle-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes fade-in-up {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .log-entry {
+            animation: fade-in-up 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-background text-text min-h-screen flex flex-col items-center justify-center p-6">
+
+<div class="w-full max-w-[800px] flex flex-col gap-8">
+    <!-- Header Section -->
+    <header class="flex flex-col gap-4 border-b border-[#E7E5E4] pb-6">
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary animate-subtle-pulse" id="status-icon" style="font-variation-settings: 'FILL' 1;">
+                sync
+            </span>
+            <h1 class="font-heading text-3xl font-bold tracking-tight text-text">
+                Ingesting SEC Filings for <span id="ticker-display">---</span>
+            </h1>
+        </div>
+        <div class="flex items-center justify-between">
+            <p class="font-heading text-muted text-sm font-medium" id="status-text">Connecting to SEC EDGAR database...</p>
+            <div class="flex gap-2">
+                <span class="inline-flex items-center justify-center rounded bg-surface px-3 py-1 text-xs font-medium text-text border border-[#E7E5E4] shadow-sm">10-K</span>
+                <span class="inline-flex items-center justify-center rounded bg-surface px-3 py-1 text-xs font-medium text-text border border-[#E7E5E4] shadow-sm">10-Q</span>
+                <span class="inline-flex items-center justify-center rounded bg-surface px-3 py-1 text-xs font-medium text-muted border border-[#E7E5E4] shadow-sm opacity-50">8-K</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Terminal Log Container -->
+    <main class="flex-1 bg-surface border border-[#E7E5E4] rounded shadow-sm overflow-hidden flex flex-col h-[500px]">
+        <div class="bg-[#F5F5F4] border-b border-[#E7E5E4] px-4 py-2 flex items-center gap-2">
+            <div class="flex gap-1.5">
+                <div class="w-3 h-3 rounded-full bg-[#E7E5E4]"></div>
+                <div class="w-3 h-3 rounded-full bg-[#E7E5E4]"></div>
+                <div class="w-3 h-3 rounded-full bg-[#E7E5E4]"></div>
+            </div>
+            <span class="font-mono text-xs text-muted ml-2">adversarial-alpha-agent-v1.2</span>
+        </div>
+
+        <div class="p-6 overflow-y-auto terminal-scroll flex flex-col gap-2 font-mono text-sm" id="terminal-log">
+            <!-- Log entries will be appended here -->
+            <div class="h-4 w-full" id="scroll-anchor"></div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="h-1 w-full bg-[#F5F5F4]">
+            <div class="h-full bg-primary transition-all duration-1000 ease-out" id="progress-bar" style="width: 0%"></div>
+        </div>
+    </main>
+
+    <footer class="flex justify-between items-center text-xs font-mono text-muted">
+        <span id="footer-status">Status: CONNECTING</span>
+        <span id="footer-elapsed">Elapsed: 0s</span>
+    </footer>
+</div>
+
+<script>
+    // =========================================================
+    // CONFIG
+    // =========================================================
+    const API_BASE = 'http://localhost:8000';
+    const SSE_ENDPOINT = (ticker) => `${API_BASE}/api/debate/${ticker}`;
+
+    // =========================================================
+    // STATE
+    // =========================================================
+    const ticker = new URLSearchParams(window.location.search).get('ticker')?.toUpperCase() || '---';
+    let startTime = Date.now();
+    let elapsedInterval = null;
+
+    // =========================================================
+    // DOM REFS
+    // =========================================================
+    const tickerDisplay = document.getElementById('ticker-display');
+    const terminalLog = document.getElementById('terminal-log');
+    const scrollAnchor = document.getElementById('scroll-anchor');
+    const progressBar = document.getElementById('progress-bar');
+    const statusIcon = document.getElementById('status-icon');
+    const statusText = document.getElementById('status-text');
+    const footerStatus = document.getElementById('footer-status');
+    const footerElapsed = document.getElementById('footer-elapsed');
+
+    // =========================================================
+    // INIT
+    // =========================================================
+    tickerDisplay.textContent = ticker;
+    document.title = `Adversarial Alpha - Ingesting ${ticker}`;
+    startElapsedTimer();
+
+    connectSSE();
+
+    // =========================================================
+    // SSE CONNECTION — swap in when backend is ready
+    // =========================================================
+    function connectSSE() {
+        const evtSource = new EventSource(SSE_ENDPOINT(ticker));
+
+        evtSource.addEventListener('log', (e) => {
+            const data = JSON.parse(e.data);
+            appendLogEntry(data);
+        });
+
+        evtSource.addEventListener('progress', (e) => {
+            const data = JSON.parse(e.data);
+            setProgress(data.percent);
+            if (data.status_text) {
+                statusText.textContent = data.status_text;
+            }
+        });
+
+        evtSource.addEventListener('complete', (e) => {
+            const data = JSON.parse(e.data);
+            evtSource.close();
+            sessionStorage.setItem('debateResult', JSON.stringify(data));
+            onComplete();
+        });
+
+        evtSource.addEventListener('error', (e) => {
+            // Only handle actual failures, not SSE reconnects
+            if (evtSource.readyState === EventSource.CLOSED) {
+                onError('Connection to server lost.');
+            }
+        });
+
+        evtSource.onerror = () => {
+            if (evtSource.readyState === EventSource.CLOSED) {
+                onError('Failed to connect to ingestion pipeline.');
+            }
+        };
+    }
+
+    // =========================================================
+    // LOG ENTRY RENDERING
+    // =========================================================
+    function appendLogEntry({ agent, message, type, timestamp }) {
+        const ts = timestamp || getCurrentTimestamp();
+        const entry = document.createElement('div');
+
+        if (type === 'sub') {
+            // Indented sub-line (e.g., "↳ Found 12 relevant filings...")
+            entry.className = 'flex gap-3 text-muted pl-16 log-entry';
+            const colorClass = type === 'sub' ? getSubColor(message) : 'text-muted';
+            entry.innerHTML = `<span class="${colorClass}">↳ ${escapeHtml(message)}</span>`;
+        } else if (type === 'result') {
+            // JSON result block
+            entry.className = 'flex gap-3 text-muted pl-16 log-entry';
+            entry.innerHTML = `<span class="text-text bg-[#F5F5F4] px-1 rounded inline-block mt-1 border border-[#E7E5E4]">${escapeHtml(message)}</span>`;
+        } else {
+            // Standard log line
+            const agentColor = getAgentColor(agent);
+            entry.className = 'flex gap-3 text-muted log-entry';
+            entry.innerHTML = `
+                <span class="shrink-0 text-[#A8A29E]">[${ts}]</span>
+                <span class="shrink-0 ${agentColor}">[${escapeHtml(agent)}]</span>
+                <span class="text-text break-all">${escapeHtml(message)}</span>
+            `;
+        }
+
+        // Insert before the scroll anchor
+        terminalLog.insertBefore(entry, scrollAnchor);
+        scrollAnchor.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+
+    function getAgentColor(agent) {
+        const colors = {
+            'System': 'text-primary',
+            'EDGAR_Tool': 'text-primary',
+            'Parser': 'text-primary',
+            'Bull_Agent': 'text-bull',
+            'Bear_Agent': 'text-bear',
+            'Judge_Agent': 'text-[#6366F1]',
+        };
+        return colors[agent] || 'text-primary';
+    }
+
+    function getSubColor(message) {
+        if (message.includes('[OK]') || message.includes('Found') || message.includes('Success')) return 'text-bull';
+        if (message.includes('[FAIL]') || message.includes('Error')) return 'text-bear';
+        return 'text-muted';
+    }
+
+    // =========================================================
+    // PROGRESS & STATUS
+    // =========================================================
+    function setProgress(percent) {
+        progressBar.style.width = `${percent}%`;
+    }
+
+    function onComplete() {
+        clearInterval(elapsedInterval);
+        statusIcon.textContent = 'check_circle';
+        statusIcon.classList.remove('animate-subtle-pulse');
+        statusIcon.classList.add('text-bull');
+        statusText.textContent = 'Debate complete. Loading results...';
+        footerStatus.textContent = 'Status: COMPLETE';
+        setProgress(100);
+
+        appendLogEntry({
+            agent: 'System',
+            message: 'Debate structure generated successfully.',
+            type: 'info'
+        });
+
+        setTimeout(() => {
+            window.location.href = `debate.html?ticker=${encodeURIComponent(ticker)}`;
+        }, 2000);
+    }
+
+    function onError(message) {
+        clearInterval(elapsedInterval);
+        statusIcon.textContent = 'error';
+        statusIcon.classList.remove('animate-subtle-pulse');
+        statusIcon.classList.add('text-bear');
+        statusText.textContent = message;
+        footerStatus.textContent = 'Status: ERROR';
+    }
+
+    // =========================================================
+    // ELAPSED TIMER
+    // =========================================================
+    function startElapsedTimer() {
+        elapsedInterval = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            footerElapsed.textContent = `Elapsed: ${elapsed}s`;
+        }, 1000);
+    }
+
+    // =========================================================
+    // UTILITIES
+    // =========================================================
+    function getCurrentTimestamp() {
+        const now = new Date();
+        return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+</script>
+
+</body>
+</html>

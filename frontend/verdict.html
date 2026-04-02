@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Judge's Verdict - Adversarial Alpha</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Newsreader:opsz,wght@6..72,400&family=JetBrains+Mono:wght@400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#175acf",
+                        "background-light": "#f6f7f8",
+                        "bull": "#10B981",
+                        "bear": "#E06A57",
+                        "surface": "#FFFFFF",
+                        "text-main": "#1C1917",
+                        "text-muted": "#A8A29E",
+                        "border-light": "#E7E5E4"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "body": ["Newsreader", "serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "sm": "0.25rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @media print {
+            body {
+                background-color: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-border {
+                border: 1px solid #000 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#F9F9F8] text-text-main font-display min-h-screen flex flex-col items-center py-12 px-4 md:px-8">
+
+<!-- Header -->
+<header class="w-full max-w-[800px] flex justify-between items-center mb-12 no-print">
+    <button class="flex items-center gap-2 text-text-muted hover:text-text-main transition-colors text-sm font-medium" id="back-btn">
+        <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+        Back to Debate
+    </button>
+    <button class="flex items-center gap-2 bg-primary text-surface px-4 py-2 rounded-sm text-sm font-medium hover:bg-opacity-90 transition-opacity" id="print-btn">
+        <span class="material-symbols-outlined" style="font-size: 18px;">print</span>
+        Print Report
+    </button>
+</header>
+
+<!-- Main Content Container -->
+<main class="w-full max-w-[800px] bg-surface border border-border-light rounded-sm p-8 md:p-12 shadow-sm print-border">
+    <!-- Verdict Header & Badge -->
+    <div class="flex flex-col items-center text-center mb-10 border-b border-border-light pb-10">
+        <h1 class="text-4xl md:text-[48px] font-bold tracking-tight mb-6">Judge's Verdict</h1>
+        <div class="inline-flex items-center justify-center px-6 py-2 rounded-full" id="verdict-badge">
+            <span class="text-xl font-bold tracking-widest uppercase" id="verdict-label">---</span>
+        </div>
+    </div>
+
+    <!-- Score Bar -->
+    <div class="mb-12">
+        <div class="flex justify-between text-sm font-mono mb-3 text-text-muted">
+            <span class="text-bull font-bold" id="bull-score">BULL: --%</span>
+            <span class="text-bear font-bold" id="bear-score">BEAR: --%</span>
+        </div>
+        <div class="h-4 w-full flex rounded-sm overflow-hidden bg-border-light">
+            <div class="h-full bg-bull transition-all duration-1000 ease-out" id="bull-bar" style="width: 0%"></div>
+            <div class="h-full bg-bear transition-all duration-1000 ease-out" id="bear-bar" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <!-- Executive Summary -->
+    <div class="mb-12">
+        <h2 class="text-lg font-bold mb-4 font-display uppercase tracking-wider text-text-muted border-b border-border-light pb-2">Executive Summary</h2>
+        <div class="font-body text-[20px] leading-[1.8] text-text-main space-y-4" id="summary-content">
+            <!-- Summary paragraphs rendered here -->
+        </div>
+    </div>
+
+    <!-- Fact Matrix -->
+    <div>
+        <h2 class="text-lg font-bold mb-6 font-display uppercase tracking-wider text-text-muted border-b border-border-light pb-2">Fact Matrix</h2>
+        <div class="grid grid-cols-1 gap-4" id="fact-matrix">
+            <!-- Fact rows rendered here -->
+        </div>
+    </div>
+</main>
+
+<footer class="mt-12 text-center text-sm text-text-muted font-mono pb-8 no-print">
+    Generated by Adversarial Alpha System &bull; <span id="current-date"></span>
+</footer>
+
+<script>
+    // =========================================================
+    // STATE
+    // =========================================================
+    const params = new URLSearchParams(window.location.search);
+    const ticker = params.get('ticker')?.toUpperCase() || '---';
+
+    // =========================================================
+    // DOM REFS
+    // =========================================================
+    const verdictBadge = document.getElementById('verdict-badge');
+    const verdictLabel = document.getElementById('verdict-label');
+    const bullScore = document.getElementById('bull-score');
+    const bearScore = document.getElementById('bear-score');
+    const bullBar = document.getElementById('bull-bar');
+    const bearBar = document.getElementById('bear-bar');
+    const summaryContent = document.getElementById('summary-content');
+    const factMatrix = document.getElementById('fact-matrix');
+    const backBtn = document.getElementById('back-btn');
+    const printBtn = document.getElementById('print-btn');
+
+    // =========================================================
+    // INIT
+    // =========================================================
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString();
+
+    backBtn.addEventListener('click', () => {
+        window.location.href = `debate.html?ticker=${encodeURIComponent(ticker)}`;
+    });
+
+    printBtn.addEventListener('click', () => {
+        window.print();
+    });
+
+    // Load verdict from sessionStorage
+    const stored = sessionStorage.getItem('debateResult');
+    if (stored) {
+        const data = JSON.parse(stored);
+        renderVerdict(data.judge_verdict);
+    } else {
+        summaryContent.innerHTML = '<p class="text-muted">No verdict data found. Go back and run a debate.</p>';
+    }
+
+    // =========================================================
+    // RENDER
+    // =========================================================
+    function renderVerdict(data) {
+        // Verdict badge
+        const isBullish = data.verdict === 'BULLISH';
+        const color = isBullish ? 'bull' : 'bear';
+        verdictBadge.className = `inline-flex items-center justify-center px-6 py-2 rounded-full bg-${color}/10 text-${color} border border-${color}/20`;
+        verdictLabel.textContent = data.verdict;
+
+        // Score bar — animate after a short delay
+        bullScore.textContent = `BULL: ${data.bull_pct}%`;
+        bearScore.textContent = `BEAR: ${data.bear_pct}%`;
+        setTimeout(() => {
+            bullBar.style.width = `${data.bull_pct}%`;
+            bearBar.style.width = `${data.bear_pct}%`;
+        }, 100);
+
+        // Executive summary
+        summaryContent.innerHTML = data.summary.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+
+        // Fact matrix
+        factMatrix.innerHTML = data.facts.map((fact) => {
+            return `
+                <div class="col-span-2 border border-border-light rounded-xl overflow-hidden">
+                    <div class="px-5 pt-5 pb-3 bg-white relative">
+                        <div class="text-[11px] font-mono text-text-muted opacity-60 absolute top-5 right-5">${escapeHtml(fact.source)}</div>
+                        <div class="font-display text-sm font-bold uppercase tracking-wider text-text-main mb-1">${escapeHtml(fact.label)}</div>
+                        <div class="font-body text-lg text-text-main">${escapeHtml(fact.data_point)}</div>
+                    </div>
+                    <div class="grid grid-cols-2">
+                        <div class="p-5 border-t border-r border-border-light bg-bull/5">
+                            <div class="font-bold text-bull mb-1">Bull View</div>
+                            <p class="font-body text-sm">${escapeHtml(fact.bull_view)}</p>
+                        </div>
+                        <div class="p-5 border-t border-border-light bg-bear/5">
+                            <div class="font-bold text-bear mb-1">Bear View</div>
+                            <p class="font-body text-sm">${escapeHtml(fact.bear_view)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+</script>
+
+</body>
+</html>
