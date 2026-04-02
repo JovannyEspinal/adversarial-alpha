@@ -6,6 +6,44 @@ The purpose of this project was to build a real agentic RAG system and then **ma
 
 ![Verdict Page](docs/verdict_judge.png)
 
+## Evaluation
+
+The core of this project. Two evaluation layers, run independently.
+
+### Retrieval Evaluation
+
+Tested across **18 configurations** (3 chunk sizes × 2 overlaps × 3 K values) using 20 ground truth queries across 4 tickers (AAPL, TSLA, PLTR, META).
+
+| Chunk | Overlap | K | P@K | R@K | F1 |
+|-------|---------|---|-----|-----|----|
+| 300 | 50 | 3 | 0.82 | 0.95 | 0.86 |
+| 300 | 100 | 3 | 0.85 | 0.90 | **0.87** |
+| 500 | 50 | 3 | 0.82 | 0.95 | 0.86 |
+| 500 | 100 | 3 | 0.83 | 0.95 | **0.87** |
+| 800 | 50 | 3 | 0.78 | 0.90 | 0.82 |
+| 800 | 100 | 3 | 0.78 | 0.85 | 0.81 |
+
+**Best config:** chunk_size=300, overlap=100, K=3 (F1=0.87)
+
+Key findings:
+- K=3 consistently outperformed K=5 and K=7 — additional retrieval added noise without improving recall
+- Smaller chunks (300) with higher overlap (100) produced the best precision
+- Larger chunks (800) degraded both precision and recall
+
+### Generation Evaluation
+
+Scored with **GPT-4o as judge**, averaged over **5 scoring runs** per model to account for LLM non-determinism.
+
+| Model | Groundedness | Completeness | Relevance |
+|-------|-------------|--------------|-----------|
+| GPT-4o-mini | **0.75** | **0.90** | **0.85** |
+| GPT-4o | 0.70 | 0.88 | 0.79 |
+
+Key findings:
+- GPT-4o-mini outperformed GPT-4o across all metrics while costing 15x less per token
+- Completeness was consistently high (0.88-0.90) — agents covered major financial topics
+- Groundedness was the weakest metric — bull agents hallucinated more than bear agents, likely because optimistic claims require more inference from the data
+
 ## How It Works
 
 You select a stock ticker. The system:
@@ -60,44 +98,6 @@ Ingestion Pipeline
 ```
 
 The bull and bear agents run a ReAct loop — they reason about what data they need, call tools, observe results, and decide whether to search more or synthesize their argument. The judge independently verifies every claim against the source filings.
-
-## Evaluation
-
-The core of this project. Two evaluation layers, run independently.
-
-### Retrieval Evaluation
-
-Tested across **18 configurations** (3 chunk sizes × 2 overlaps × 3 K values) using 20 ground truth queries across 4 tickers (AAPL, TSLA, PLTR, META).
-
-| Chunk | Overlap | K | P@K | R@K | F1 |
-|-------|---------|---|-----|-----|----|
-| 300 | 50 | 3 | 0.82 | 0.95 | 0.86 |
-| 300 | 100 | 3 | 0.85 | 0.90 | **0.87** |
-| 500 | 50 | 3 | 0.82 | 0.95 | 0.86 |
-| 500 | 100 | 3 | 0.83 | 0.95 | **0.87** |
-| 800 | 50 | 3 | 0.78 | 0.90 | 0.82 |
-| 800 | 100 | 3 | 0.78 | 0.85 | 0.81 |
-
-**Best config:** chunk_size=300, overlap=100, K=3 (F1=0.87)
-
-Key findings:
-- K=3 consistently outperformed K=5 and K=7 — additional retrieval added noise without improving recall
-- Smaller chunks (300) with higher overlap (100) produced the best precision
-- Larger chunks (800) degraded both precision and recall
-
-### Generation Evaluation
-
-Scored with **GPT-4o as judge**, averaged over **5 scoring runs** per model to account for LLM non-determinism.
-
-| Model | Groundedness | Completeness | Relevance |
-|-------|-------------|--------------|-----------|
-| GPT-4o-mini | **0.75** | **0.90** | **0.85** |
-| GPT-4o | 0.70 | 0.88 | 0.79 |
-
-Key findings:
-- GPT-4o-mini outperformed GPT-4o across all metrics while costing 15x less per token
-- Completeness was consistently high (0.88-0.90) — agents covered major financial topics
-- Groundedness was the weakest metric — bull agents hallucinated more than bear agents, likely because optimistic claims require more inference from the data
 
 ## Tech Stack
 
